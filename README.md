@@ -1,39 +1,99 @@
----
-title: Neural Net Archaeology
-emoji: 🧱
-colorFrom: purple
-colorTo: blue
-sdk: gradio
-sdk_version: 6.13.0
-app_file: app.py
-pinned: false
-license: mit
-short_description: Reassembling a shattered neural net - interactively
----
+# Can Small Transformers Be Taught Arithmetic Shortcuts?
 
-# 🧱 Neural Net Archaeology
+A small-scale pilot study testing whether a transformer trained on **Vedic-style
+mathematical shortcut identities** (e.g. `55² → 5·6 | 25 → 3025`) learns arithmetic
+better than the same model trained on raw `input=answer` pairs or on long-form
+chain-of-thought working — especially out-of-distribution.
 
-Interactive, animated, 3D reconstruction of Jane Street's [*I Dropped a Neural Net*](https://huggingface.co/spaces/jane-street/droppedaneuralnet) puzzle.
+> **Status: pilot / negative result.** Read [`final_report.md`](final_report.md) before
+> anything else. The headline hypothesis did **not** hold. This is an honest small-scale
+> experiment, not a finished paper — see *Limitations* below.
 
-**Built to be understandable to a 10th grader.**
+## TL;DR result
 
-## Six chapters
+Three identical 1.36M-parameter GPT-2-style models were trained from scratch, one per
+data format (raw / chain-of-thought / shortcut), on the same 50,000 multiplication
+problems.
 
-1. **🎬 The Story** — narrative intro. What happened, and how we're going to fix it.
-2. **🧩 The Pieces** — pick any of the 97 pieces and see its weights as a rotating **3D landscape**.
-3. **🔗 The Matching Game** — **3D surface** of all 2,304 possible pair scores. The 48 correct pairs form clear peaks.
-4. **🏗️ Build the Tower** — **animated rebuild**: press ▶️ and watch a random jumble fix itself in ~50 steps while MSE plummets on a log scale.
-5. **🌊 Watch It Think** — pick an input row and watch the 48-dim signal flow through all 48 blocks. 3D PCA trajectory included.
-6. **🎉 Success** — 3D scatter of predictions vs truth across all 10,000 rows (final MSE: `1.7e-14`).
+- Shortcut annotation **helped** two of four identity families in-distribution
+  (×9s, numbers-near-100).
+- It **lost** to plain chain-of-thought on ×11 (the "shortcut" there is actually
+  harder to learn than partial products).
+- It was **no better than random** on squares-ending-in-5.
+- It produced **zero out-of-distribution generalization** — the central hypothesis is
+  falsified.
 
-## How the puzzle was solved
+**Why:** a shortcut identity reduces a problem to a *smaller* multiplication, not a
+trivial one. `(10a+5)² = 100·a(a+1)+25` still requires computing `a·(a+1)` — and a
+1.36M-param model cannot do 2-digit multiplication reliably, so the shortcut inherits
+that failure.
 
-- **Classify** pieces by shape → 48 `inp` + 48 `out` + 1 final (piece 85).
-- **Pair** each `inp` to its `out` partner using the dynamic-isometry fingerprint `diag(W_out · W_in)` + Hungarian matching. Unambiguous — 48-for-48 with margin ≥ 5.8.
-- **Order** the 48 blocks by minimising MSE vs the original predictions: 2-opt swaps + insertion moves + float64 polish → converges to machine precision.
+## Repository layout
 
-Total compute: a few minutes of CPU. Search space was (48!)² ≈ 10¹²² — more than atoms in the universe.
+```
+research_log.md       chronological log of every step
+literature_map.md     18-paper literature review + the identified gap
+hypothesis.md         pre-registered, falsifiable hypotheses (H1-H4)
+final_report.md       results, analysis, honest conclusions   <-- start here
+novelty_check.md      post-hoc novelty re-check
 
-## Credits
+data/                 3 training sets (50k each) + 4 held-out test sets
+  train_raw.txt       "34*67=2278"
+  train_cot.txt       "34*67=30*67+4*67=2010+268=2278"
+  train_shortcut.txt  "55*55=sq5:a=5;5*6=30;ans=30|25=3025"
+  test_*.jsonl        in-distribution / ood / shortcut / non-shortcut
+  meta.json           dataset statistics
 
-Puzzle: Jane Street. Visualization & solution: [AJAYKASU](https://huggingface.co/AJAYKASU).
+experiment/
+  formats.py          the 3 data-format renderers + answer extractor
+  make_data.py        dataset generation (seeded, disjoint train/test pools)
+  model.py            char tokenizer + HF GPT2LMHeadModel builder
+  train.py            train one model, evaluate on all test sets
+  run_all.py          driver: train all 3 formats x N seeds
+  aggregate.py        results -> CSVs + plots
+  inspect_errors.py   classifies how each model fails
+
+results/
+  headline.csv, accuracy_*.csv     metrics
+  *.png                            loss / probe / accuracy plots
+  runs/<fmt>_seed<n>/              per-run result.json + records.json
+```
+
+## Reproduce
+
+```bash
+pip install -r requirements.txt
+cd experiment
+python make_data.py            # builds data/
+python run_all.py --steps 3000 --seeds 0 1 2
+python aggregate.py            # writes results/ CSVs + plots
+python inspect_errors.py       # error-mode breakdown
+```
+
+Training is CPU-only by default (MPS stalled badly on the development machine — see
+`research_log.md`). One model ≈ 13 min on an 8-core CPU.
+
+## Limitations (read these before citing)
+
+- **Scale.** 1.36M parameters, *not* GPT-2-small (125M). CPU-only hardware made 125M
+  infeasible. A negative result at this scale may simply reflect "model too small."
+- **Compute.** CPU-only, 3000 steps per model.
+- **Statistical power.** Some in-distribution test sets are tiny (×11: n=22,
+  sq5: n=30). 3 seeds are used; treat single-family gaps below ~10 points as noise.
+- **OOD.** No length-robust positional encoding (Abacus / position coupling) was used,
+  so *no* format generalizes out-of-distribution — the shortcut idea cannot be fairly
+  tested OOD here.
+- This experiment was executed by an AI agent in a single session. Verify the code and
+  re-run it before relying on or publishing any claim.
+
+## Suggested next experiments
+
+1. Re-run at GPT-2-small / Pythia-160M scale on a GPU.
+2. Add Abacus embeddings or position coupling so OOD is testable at all.
+3. Make the shortcut **recursive** — annotate the embedded `a·(a+1)` with its own
+   decomposition so supervision bottoms out in single-digit operations.
+4. Larger test sets, 5+ seeds.
+
+## License
+
+Released for research use. No warranty.

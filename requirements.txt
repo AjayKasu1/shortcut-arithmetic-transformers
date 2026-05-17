@@ -1,5 +1,8 @@
-gradio==6.13.0
-torch>=2.0
-numpy>=1.24
-pandas>=2.0
-plotly>=5.18
+# Tested with Python 3.11. Versions are those used for the reported results;
+# nearby versions should also work.
+torch==2.9.1
+transformers==4.57.5
+numpy==2.4.1
+pandas==2.3.3
+matplotlib==3.10.8
+tqdm==4.67.1

@@ -1,4 +1,8 @@
 __pycache__/
 *.pyc
+*.pyo
 .DS_Store
-.gradio/
+.ipynb_checkpoints/
+*.egg-info/
+.venv/
+venv/
