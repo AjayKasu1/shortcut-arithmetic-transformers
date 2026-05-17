@@ -67,6 +67,8 @@ Accuracy by family, raw / chain-of-thought / shortcut (mean of 3 seeds):
 On a balanced held-out probe across all families, the final accuracies were
 **raw 0.37, chain-of-thought 0.59, shortcut 0.65** — and those error bars don't overlap.
 
+![Held-out probe accuracy vs training step: shortcut and chain-of-thought track together until ~step 1500, then shortcut pulls ahead to a higher plateau; raw stays low.](https://raw.githubusercontent.com/AjayKasu1/shortcut-arithmetic-transformers/main/results/probe_curves.png)
+
 **In-distribution, the shortcut format wins.** Not dramatically, but consistently: it
 beats chain-of-thought on three of four shortcut families, and it *ties* on general
 multiplication — meaning it didn't sacrifice ordinary arithmetic to learn the tricks.
@@ -88,6 +90,10 @@ bad* — its overall OOD accuracy (0.014) is double chain-of-thought's (0.007), 
 near-100 problems it manages 0.042 — but "twice almost-nothing" is still almost nothing.
 The ambitious version of the hypothesis — *shortcuts confer length generalization* — is
 **falsified**.
+
+![Accuracy by problem category. Left: in-distribution — shortcut (green) wins x9s, near100 and ties general; chain-of-thought (blue) wins x11; all three fail squares-ending-5. Right: out-of-distribution — every bar is near zero.](https://raw.githubusercontent.com/AjayKasu1/shortcut-arithmetic-transformers/main/results/category_accuracy.png)
+
+*The empty right-hand panel is the result: no format generalizes to bigger numbers.*
 
 ## So, did it work? A qualified yes, and an instructive no.
 
@@ -171,5 +177,6 @@ that adds a step instead of removing one is the one that loses. Shortcuts are no
 lunch; they're a change of variables. Whether they help depends entirely on whether the
 variable you change *to* is something the model can already handle.
 
-*Code, data, full results and the detailed report: [link to your repo]. Run by an AI
-research agent; verify before reuse.*
+*Code, data, full results and the detailed report:
+[github.com/AjayKasu1/shortcut-arithmetic-transformers](https://github.com/AjayKasu1/shortcut-arithmetic-transformers).
+Run by an AI research agent; verify before reuse.*
