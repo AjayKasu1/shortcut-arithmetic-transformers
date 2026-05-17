@@ -97,15 +97,28 @@ def main():
                     row.append(round(m, 4) if m is not None else None)
                 w.writerow(row)
 
-    # ---- Plot 1: training loss curves (seed 0)
+    # ---- helper: align a per-checkpoint curve across all seeds of a format
+    def curve(fmt, key, yk):
+        rs = runs.get(fmt, [])
+        if not rs:
+            return None, None, None
+        series = [[p[yk] for p in r[key]] for r in rs]
+        n = min(len(s) for s in series)
+        steps = [p["step"] for p in rs[0][key]][:n]
+        series = [s[:n] for s in series]
+        means = [statistics.mean(col) for col in zip(*series)]
+        return steps, series, means
+
+    # ---- Plot 1: training loss curves (every seed, thin; mean, bold)
     plt.figure(figsize=(7, 4.5))
     for fmt in FMTS:
-        r0 = next((r for r in runs.get(fmt, []) if r["seed"] == 0), None)
-        if not r0:
+        steps, series, means = curve(fmt, "loss_curve", "loss")
+        if steps is None:
             continue
-        steps = [p["step"] for p in r0["loss_curve"]]
-        loss = [p["loss"] for p in r0["loss_curve"]]
-        plt.plot(steps, loss, label=fmt, color=COLORS[fmt])
+        for s in series:
+            plt.plot(steps, s, color=COLORS[fmt], alpha=0.25, lw=1)
+        plt.plot(steps, means, color=COLORS[fmt], lw=2.2,
+                 label=f"{fmt} (mean of {len(series)} seeds)")
     plt.xlabel("training step")
     plt.ylabel("per-token train loss")
     plt.title("Training loss (per-token CE; not cross-format comparable in absolute terms)")
@@ -115,18 +128,19 @@ def main():
     plt.savefig(os.path.join(RESULTS, "loss_curves.png"), dpi=120)
     plt.close()
 
-    # ---- Plot 2: probe accuracy curves (seed 0)
+    # ---- Plot 2: probe accuracy curves (every seed, thin; mean, bold)
     plt.figure(figsize=(7, 4.5))
     for fmt in FMTS:
-        r0 = next((r for r in runs.get(fmt, []) if r["seed"] == 0), None)
-        if not r0:
+        steps, series, means = curve(fmt, "probe_curve", "acc")
+        if steps is None:
             continue
-        steps = [p["step"] for p in r0["probe_curve"]]
-        acc = [p["acc"] for p in r0["probe_curve"]]
-        plt.plot(steps, acc, marker="o", ms=3, label=fmt, color=COLORS[fmt])
+        for s in series:
+            plt.plot(steps, s, color=COLORS[fmt], alpha=0.25, lw=1)
+        plt.plot(steps, means, color=COLORS[fmt], lw=2.2, marker="o", ms=3,
+                 label=f"{fmt} (mean of {len(series)} seeds)")
     plt.xlabel("training step")
     plt.ylabel("probe accuracy (held-out)")
-    plt.title("Convergence: held-out answer accuracy vs training step")
+    plt.title("Convergence: held-out answer accuracy vs training step (all seeds shown)")
     plt.ylim(-0.02, 1.02)
     plt.legend()
     plt.grid(alpha=0.3)
@@ -134,20 +148,25 @@ def main():
     plt.savefig(os.path.join(RESULTS, "probe_curves.png"), dpi=120)
     plt.close()
 
-    # ---- Plot 3: test accuracy bars (mean over seeds)
+    n_seeds = max((len(runs.get(f, [])) for f in FMTS), default=0)
+
+    # ---- Plot 3: test accuracy bars (mean, std whiskers over seeds)
     plt.figure(figsize=(8, 4.5))
     x = range(len(TESTSETS))
     width = 0.25
     for i, fmt in enumerate(FMTS):
-        means = []
+        means, stds = [], []
         for ts in TESTSETS:
-            m, _ = mean_std([r[ts]["overall"] for r in runs.get(fmt, [])])
+            m, s = mean_std([r[ts]["overall"] for r in runs.get(fmt, [])])
             means.append(m or 0)
-        plt.bar([p + i * width for p in x], means, width, label=fmt, color=COLORS[fmt])
+            stds.append(s or 0)
+        plt.bar([p + i * width for p in x], means, width, yerr=stds, capsize=4,
+                label=fmt, color=COLORS[fmt])
     plt.xticks([p + width for p in x],
                [t.replace("test_", "") for t in TESTSETS])
     plt.ylabel("accuracy")
-    plt.title("Final-answer accuracy by test set")
+    plt.title(f"Final-answer accuracy by test set "
+              f"(bar = mean, whisker = std over {n_seeds} seeds)")
     plt.ylim(0, 1.05)
     plt.legend()
     plt.grid(alpha=0.3, axis="y")
@@ -155,24 +174,22 @@ def main():
     plt.savefig(os.path.join(RESULTS, "test_accuracy_bars.png"), dpi=120)
     plt.close()
 
-    # ---- Plot 4: per-category accuracy, id vs ood
+    # ---- Plot 4: per-category accuracy, id vs ood (mean, std whiskers)
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.5), sharey=True)
     cats = ["sq5", "x11", "x9s", "near100", "general"]
     for ax, ts, title in [(axes[0], "test_in_distribution", "In-distribution"),
                           (axes[1], "test_ood", "Out-of-distribution")]:
         x = range(len(cats))
         for i, fmt in enumerate(FMTS):
-            means = []
+            means, stds = [], []
             for cat in cats:
-                vals = []
-                for r in runs.get(fmt, []):
-                    v = r[ts]["by_category"].get(cat)
-                    if v is not None:
-                        vals.append(v)
-                m, _ = mean_std(vals)
+                vals = [r[ts]["by_category"].get(cat) for r in runs.get(fmt, [])]
+                vals = [v for v in vals if v is not None]
+                m, s = mean_std(vals)
                 means.append(m or 0)
-            ax.bar([p + i * width for p in x], means, width, label=fmt,
-                   color=COLORS[fmt])
+                stds.append(s or 0)
+            ax.bar([p + i * width for p in x], means, width, yerr=stds, capsize=4,
+                   label=fmt, color=COLORS[fmt])
         ax.set_xticks([p + width for p in x])
         ax.set_xticklabels(cats)
         ax.set_title(title)
@@ -180,12 +197,13 @@ def main():
         ax.grid(alpha=0.3, axis="y")
     axes[0].set_ylabel("accuracy")
     axes[0].legend()
-    plt.suptitle("Accuracy by problem category")
+    plt.suptitle(f"Accuracy by problem category "
+                 f"(bar = mean, whisker = std over {n_seeds} seeds)")
     plt.tight_layout()
     plt.savefig(os.path.join(RESULTS, "category_accuracy.png"), dpi=120)
     plt.close()
 
-    print("wrote CSVs and 4 plots to", RESULTS)
+    print(f"wrote CSVs and 4 plots ({n_seeds} seeds) to", RESULTS)
     with open(os.path.join(RESULTS, "headline.csv")) as f:
         print(f.read())
 
