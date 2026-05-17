@@ -1,0 +1,22 @@
+test_set,metric,raw,cot,shortcut,n_seeds
+test_in_distribution,mean_acc,0.2325,0.6454,0.6769,3
+test_in_distribution,std,0.0087,0.0202,0.0314,3
+test_ood,mean_acc,0.0004,0.0074,0.0137,3
+test_ood,std,0.0006,0.0028,0.0061,3
+test_shortcut,mean_acc,0.1049,0.128,0.1491,3
+test_shortcut,std,0.004,0.0067,0.0064,3
+test_nonshortcut,mean_acc,0.0274,0.3867,0.3896,3
+test_nonshortcut,std,0.001,0.0245,0.0308,3
+
+shortcut-applicable categories: id vs ood mean accuracy
+category,regime,raw,cot,shortcut
+sq5,id,0.1111,0.1556,0.1778
+sq5,ood,0.0,0.0,0.0
+x11,id,0.4242,0.9545,0.8182
+x11,ood,0.0,0.0,0.0017
+x9s,id,0.6061,0.697,0.75
+x9s,ood,0.0,0.005,0.015
+near100,id,0.6061,0.5541,0.71
+near100,ood,0.0017,0.0267,0.0417
+general,id,0.0493,0.696,0.7013
+general,ood,0.0,0.0,0.0

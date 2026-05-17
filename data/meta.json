@@ -1,0 +1,49 @@
+{
+  "seed": 1234,
+  "train_total": 50000,
+  "train_alloc": {
+    "sq5": 8000,
+    "x11": 8000,
+    "x9s": 8000,
+    "near100": 8000,
+    "general": 18000
+  },
+  "distinct_train_pool": {
+    "sq5": 70,
+    "x11": 68,
+    "x9s": 136,
+    "near100": 179,
+    "general": 4000
+  },
+  "distinct_id_pool": {
+    "sq5": 30,
+    "x11": 22,
+    "x9s": 44,
+    "near100": 77,
+    "general": 800
+  },
+  "distinct_ood_pool": {
+    "sq5": 50,
+    "x11": 900,
+    "x9s": 602,
+    "near100": 705,
+    "general": 600
+  },
+  "test_in_distribution": {
+    "sq5": 30,
+    "x11": 22,
+    "x9s": 44,
+    "near100": 77,
+    "general": 250
+  },
+  "test_ood": {
+    "sq5": 50,
+    "x11": 200,
+    "x9s": 200,
+    "near100": 200,
+    "general": 200
+  },
+  "test_shortcut_n": 823,
+  "test_nonshortcut_n": 450,
+  "probe_n": 118
+}

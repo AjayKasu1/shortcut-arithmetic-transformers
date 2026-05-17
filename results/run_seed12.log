@@ -1,0 +1,62 @@
+vocab_size=26 chars='\n*+-0123456789:;=abnqsxy|'
+
+=== training fmt=raw seed=1 steps=3000 ===
+`loss_type=None` was set in the config but it is unrecognized. Using the default loss: `ForCausalLMLoss`.
+  [raw s1] step 1/3000 loss=3.2615 probe_acc=0.000 (1s)
+  [raw s1] step 500/3000 loss=1.0297 probe_acc=0.042 (146s)
+  [raw s1] step 1000/3000 loss=0.8815 probe_acc=0.152 (283s)
+  [raw s1] step 1500/3000 loss=0.7950 probe_acc=0.246 (415s)
+  [raw s1] step 2000/3000 loss=0.8004 probe_acc=0.271 (543s)
+  [raw s1] step 2500/3000 loss=0.7213 probe_acc=0.356 (668s)
+  [raw s1] step 3000/3000 loss=0.7081 probe_acc=0.347 (794s)
+RESULT {"fmt": "raw", "seed": 1, "train_seconds": 794.1, "n_params": 1355328, "test_in_distribution": 0.2222, "test_ood": 0.0, "test_shortcut": 0.0996, "test_nonshortcut": 0.0267}
+
+=== training fmt=cot seed=1 steps=3000 ===
+  [cot s1] step 1/3000 loss=3.2932 probe_acc=0.000 (1s)
+  [cot s1] step 500/3000 loss=0.3805 probe_acc=0.085 (123s)
+  [cot s1] step 1000/3000 loss=0.2898 probe_acc=0.280 (247s)
+  [cot s1] step 1500/3000 loss=0.2208 probe_acc=0.432 (386s)
+  [cot s1] step 2000/3000 loss=0.2194 probe_acc=0.551 (515s)
+  [cot s1] step 2500/3000 loss=0.1868 probe_acc=0.576 (648s)
+  [cot s1] step 3000/3000 loss=0.1819 probe_acc=0.576 (771s)
+RESULT {"fmt": "cot", "seed": 1, "train_seconds": 771.2, "n_params": 1355328, "test_in_distribution": 0.6336, "test_ood": 0.0094, "test_shortcut": 0.1252, "test_nonshortcut": 0.3844}
+
+=== training fmt=shortcut seed=1 steps=3000 ===
+  [shortcut s1] step 1/3000 loss=3.3297 probe_acc=0.000 (1s)
+  [shortcut s1] step 500/3000 loss=0.3744 probe_acc=0.110 (127s)
+  [shortcut s1] step 1000/3000 loss=0.2929 probe_acc=0.364 (261s)
+  [shortcut s1] step 1500/3000 loss=0.2170 probe_acc=0.500 (396s)
+  [shortcut s1] step 2000/3000 loss=0.2292 probe_acc=0.568 (516s)
+  [shortcut s1] step 2500/3000 loss=0.1884 probe_acc=0.636 (635s)
+  [shortcut s1] step 3000/3000 loss=0.1754 probe_acc=0.627 (757s)
+RESULT {"fmt": "shortcut", "seed": 1, "train_seconds": 757.2, "n_params": 1355328, "test_in_distribution": 0.6903, "test_ood": 0.0094, "test_shortcut": 0.1434, "test_nonshortcut": 0.4044}
+
+=== training fmt=raw seed=2 steps=3000 ===
+  [raw s2] step 1/3000 loss=3.2769 probe_acc=0.000 (1s)
+  [raw s2] step 500/3000 loss=1.0737 probe_acc=0.009 (117s)
+  [raw s2] step 1000/3000 loss=0.8667 probe_acc=0.203 (239s)
+  [raw s2] step 1500/3000 loss=0.7279 probe_acc=0.254 (357s)
+  [raw s2] step 2000/3000 loss=0.7112 probe_acc=0.322 (474s)
+  [raw s2] step 2500/3000 loss=0.7150 probe_acc=0.331 (594s)
+  [raw s2] step 3000/3000 loss=0.6902 probe_acc=0.356 (710s)
+RESULT {"fmt": "raw", "seed": 2, "train_seconds": 710.2, "n_params": 1355328, "test_in_distribution": 0.2317, "test_ood": 0.0012, "test_shortcut": 0.1057, "test_nonshortcut": 0.0267}
+
+=== training fmt=cot seed=2 steps=3000 ===
+  [cot s2] step 1/3000 loss=3.2382 probe_acc=0.000 (1s)
+  [cot s2] step 500/3000 loss=0.4256 probe_acc=0.085 (115s)
+  [cot s2] step 1000/3000 loss=0.3030 probe_acc=0.229 (234s)
+  [cot s2] step 1500/3000 loss=0.2052 probe_acc=0.424 (354s)
+  [cot s2] step 2000/3000 loss=0.1903 probe_acc=0.542 (473s)
+  [cot s2] step 2500/3000 loss=0.1922 probe_acc=0.602 (591s)
+  [cot s2] step 3000/3000 loss=0.1801 probe_acc=0.627 (709s)
+RESULT {"fmt": "cot", "seed": 2, "train_seconds": 709.1, "n_params": 1355328, "test_in_distribution": 0.6288, "test_ood": 0.0094, "test_shortcut": 0.1373, "test_nonshortcut": 0.3578}
+
+=== training fmt=shortcut seed=2 steps=3000 ===
+  [shortcut s2] step 1/3000 loss=3.2992 probe_acc=0.000 (1s)
+  [shortcut s2] step 500/3000 loss=0.4132 probe_acc=0.136 (120s)
+  [shortcut s2] step 1000/3000 loss=0.3102 probe_acc=0.280 (239s)
+  [shortcut s2] step 1500/3000 loss=0.2134 probe_acc=0.483 (356s)
+  [shortcut s2] step 2000/3000 loss=0.1813 probe_acc=0.602 (480s)
+  [shortcut s2] step 2500/3000 loss=0.1829 probe_acc=0.627 (597s)
+  [shortcut s2] step 3000/3000 loss=0.1698 probe_acc=0.678 (727s)
+RESULT {"fmt": "shortcut", "seed": 2, "train_seconds": 727.3, "n_params": 1355328, "test_in_distribution": 0.7069, "test_ood": 0.0224, "test_shortcut": 0.158, "test_nonshortcut": 0.4178}
