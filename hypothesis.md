@@ -24,7 +24,7 @@ Two findings from the literature shape this hypothesis:
 > Vedic-style shortcut decomposition will achieve **higher final-answer accuracy on
 > held-out shortcut-applicable problems** than (a) the same model trained on raw
 > `input=answer` pairs and (b) the same model trained on long-form chain-of-thought
-> partial-products decompositions — under identical architecture, hyperparameters, and
+> partial-products decompositions, under identical architecture, hyperparameters, and
 > number of training steps.
 
 ## Secondary hypotheses
@@ -60,8 +60,8 @@ Two findings from the literature shape this hypothesis:
 - The shortcut format is *shorter* than CoT. A shorter target trivially has fewer tokens
   to get wrong. This is a real confound; we mitigate it by (i) also comparing against raw
   (which is even shorter) and (ii) reporting per-category results, not just aggregate.
-- "Near-100 base method" problems live in a narrow numeric band — genuine length-OOD is
-  not well-defined for that family, so OOD claims rest mainly on squares-ending-5,
+- "Near-100 base method" problems live in a narrow numeric band, so genuine length-OOD is
+  not well-defined for that family, and OOD claims rest mainly on squares-ending-5,
   multiply-by-11, and multiply-by-9s.
 
 ## Metric
