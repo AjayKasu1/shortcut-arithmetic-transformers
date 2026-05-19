@@ -1,0 +1,9 @@
+theme: jekyll-theme-cayman
+title: Can Small Transformers Be Taught Arithmetic Shortcuts?
+description: A small-scale pilot on training tiny transformers with Vedic-style math shortcuts
+exclude:
+  - data
+  - experiment
+  - results/runs
+  - requirements.txt
+  - .gitignore
