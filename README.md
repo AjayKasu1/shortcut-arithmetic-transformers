@@ -3,11 +3,11 @@
 A small-scale pilot study testing whether a transformer trained on **Vedic-style
 mathematical shortcut identities** (e.g. `55² → 5·6 | 25 → 3025`) learns arithmetic
 better than the same model trained on raw `input=answer` pairs or on long-form
-chain-of-thought working — especially out-of-distribution.
+chain-of-thought working, especially out-of-distribution.
 
 > **Status: pilot / negative result.** Read [`final_report.md`](final_report.md) before
 > anything else. The headline hypothesis did **not** hold. This is an honest small-scale
-> experiment, not a finished paper — see *Limitations* below.
+> experiment, not a finished paper; see *Limitations* below.
 
 ## TL;DR result
 
@@ -20,11 +20,11 @@ problems.
 - It **lost** to plain chain-of-thought on ×11 (the "shortcut" there is actually
   harder to learn than partial products).
 - It was **no better than random** on squares-ending-in-5.
-- It produced **zero out-of-distribution generalization** — the central hypothesis is
-  falsified.
+- It produced **zero out-of-distribution generalization**, falsifying the central
+  hypothesis.
 
 **Why:** a shortcut identity reduces a problem to a *smaller* multiplication, not a
-trivial one. `(10a+5)² = 100·a(a+1)+25` still requires computing `a·(a+1)` — and a
+trivial one. `(10a+5)² = 100·a(a+1)+25` still requires computing `a·(a+1)`, and a
 1.36M-param model cannot do 2-digit multiplication reliably, so the shortcut inherits
 that failure.
 
@@ -50,7 +50,7 @@ experiment/
   model.py            char tokenizer + HF GPT2LMHeadModel builder
   train.py            train one model, evaluate on all test sets
   run_all.py          driver: train all 3 formats x N seeds
-  aggregate.py        results -> CSVs + plots
+  aggregate.py        results into CSVs + plots
   inspect_errors.py   classifies how each model fails
 
 results/
@@ -70,8 +70,8 @@ python aggregate.py            # writes results/ CSVs + plots
 python inspect_errors.py       # error-mode breakdown
 ```
 
-Training is CPU-only by default (MPS stalled badly on the development machine — see
-`research_log.md`). One model ≈ 13 min on an 8-core CPU.
+Training is CPU-only by default (MPS stalled badly on the development machine; see
+`research_log.md`). One model takes about 13 min on an 8-core CPU.
 
 ## Limitations (read these before citing)
 
@@ -81,7 +81,7 @@ Training is CPU-only by default (MPS stalled badly on the development machine �
 - **Statistical power.** Some in-distribution test sets are tiny (×11: n=22,
   sq5: n=30). 3 seeds are used; treat single-family gaps below ~10 points as noise.
 - **OOD.** No length-robust positional encoding (Abacus / position coupling) was used,
-  so *no* format generalizes out-of-distribution — the shortcut idea cannot be fairly
+  so *no* format generalizes out-of-distribution, and the shortcut idea cannot be fairly
   tested OOD here.
 - This experiment was executed by an AI agent in a single session. Verify the code and
   re-run it before relying on or publishing any claim.
@@ -90,7 +90,7 @@ Training is CPU-only by default (MPS stalled badly on the development machine �
 
 1. Re-run at GPT-2-small / Pythia-160M scale on a GPU.
 2. Add Abacus embeddings or position coupling so OOD is testable at all.
-3. Make the shortcut **recursive** — annotate the embedded `a·(a+1)` with its own
+3. Make the shortcut **recursive**: annotate the embedded `a·(a+1)` with its own
    decomposition so supervision bottoms out in single-digit operations.
 4. Larger test sets, 5+ seeds.
 
